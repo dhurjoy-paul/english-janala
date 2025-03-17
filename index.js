@@ -1,11 +1,9 @@
 function showLoader() {
-  // alert("Loading");
   document.getElementById("loader").classList.remove("hidden");
   document.getElementById("learn").classList.add("hidden");
 }
 
 function hideLoader() {
-  // alert("Loading complete");
   document.getElementById("loader").classList.add("hidden");
   document.getElementById("learn").classList.remove("hidden");
 }
@@ -259,6 +257,6 @@ function displayLessonDetails(lesson) {
 }
 
 window.addEventListener('load', function() {
-  document.getElementById('loader').style.display = 'none';
+  document.getElementById('loader-2').style.display = 'none';
   document.getElementById('content').classList.remove('hidden');
 });
