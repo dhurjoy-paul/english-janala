@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 
 <head>
   <meta charset="UTF-8">
@@ -18,12 +18,12 @@
     rel="stylesheet">
   <!-- font awesome -->
   <script src="https://kit.fontawesome.com/1e810a9233.js" crossorigin="anonymous"></script>
+  <!-- sweet alert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <!-- animate css -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
   <!-- custom css -->
   <style>
-    html {
-      scroll-behavior: smooth;
-    }
-
     @font-face {
       font-family: 'Alinur Tarunya';
       font-style: normal;
@@ -73,11 +73,21 @@
       color: #374957;
       cursor: pointer;
     }
+
+    .code {
+      background-color: #e5e7eb;
+      border-radius: 0.5em;
+      padding: 0.25em;
+      color: #000000;
+      cursor: pointer;
+      line-height: 1.8;
+    }
   </style>
 </head>
 
 <body class="font_inter">
-  <header class="transparent py-4 bg-glass sticky top-0 z-100">
+  <!-- header section -->
+  <header id="header" class="hidden transparent py-4 bg-glass sticky top-0 z-100">
     <nav class="box flex justify-between items-center">
       <!-- nav left side -->
       <a class="flex justify-center items-center gap-1" href="./">
@@ -95,8 +105,9 @@
           <button class="btn btn-outline btn-primary btn-sm font_poppins font-semibold hover:text-white"><i
               class="fa-solid fa-book-open fa-1x fa-beat"></i>Learn</button>
         </a>
-        <a href="">
-          <button class="btn btn-outline btn-primary btn-sm font_poppins font-semibold hover:text-white"><i
+        <a>
+          <button id="logout_btn"
+            class="btn btn-outline btn-primary btn-sm font_poppins font-semibold hover:text-white"><i
               class="fa-solid fa-right-from-bracket fa-1x fa-beat"></i>Logout</button>
         </a>
       </div>
@@ -104,7 +115,7 @@
   </header>
 
   <!-- banner section -->
-  <section class="box flex justify-between items-center pb-5">
+  <section id="banner" class="box min-h-screen flex justify-between items-center">
     <!-- left side -->
     <div>
       <h3>
@@ -117,9 +128,11 @@
           নিয়ে যাবে অন্য একটি <span class="font_poppins">Level</span> এ</p>
       </div>
       <div class="flex flex-col max-w-80 justify-center items-start gap-5 font_poppins">
-        <input type="text" class="input" placeholder="Enter Your Name" />
-        <input type="password" class="input" placeholder="Enter Login Code (123456)" />
-        <button class="btn btn-primary text-white">Get Started</button>
+        <form>
+          <input id="login_name" type="text" class="input" placeholder="Enter Your Name" required />
+          <input id="login_code" type="password" class="input my-5" placeholder="Enter Login Code (123456)" required />
+          <button type="submit" id="login_btn" class="btn btn-primary text-white">Get Started</button>
+        </form>
       </div>
     </div>
     <!-- right side -->
@@ -129,37 +142,28 @@
   </section>
 
   <!-- learn section -->
-  <section id="learn" class="box pt-28 pb-10">
+  <section id="learn" class="hidden box pt-28 pb-10">
     <h2 class="text-center font_poppins font-bold text-3xl text-[#18181b] mb-8">
       <span class="text-[#00bcff]">Let's</span> Learn Vocabularies
     </h2>
     <!-- button div -->
-    <div class="box flex justify-center items-center gap-4">
-      <a href="">
-        <button class="btn btn-outline btn-primary btn-sm font_poppins font-semibold hover:text-white">
-          <i class="fa-solid fa-book-open fa-1x mt-[2px]"></i>Lesson -1
+    <div id="button_container" class="box flex justify-center items-center gap-4">
+      <div>
+        <button id="" class="active btn btn-outline btn-primary btn-sm font_poppins font-semibold hover:text-white" onclick="">
+          <i class="fa-solid fa-book-open fa-1x mt-[2px]"></i>
+              Lesson -0
         </button>
-      </a>
-      <a href="">
-        <button class="btn btn-outline btn-primary btn-sm font_poppins font-semibold hover:text-white">
-          <i class="fa-solid fa-book-open fa-1x mt-[2px]"></i>Lesson -1
-        </button>
-      </a>
-      <a href="">
-        <button class="btn btn-outline btn-primary btn-sm font_poppins font-semibold hover:text-white">
-          <i class="fa-solid fa-book-open fa-1x mt-[2px]"></i>Lesson -1
-        </button>
-      </a>
+      </div>
     </div>
 
     <!-- select lesson div -->
-    <div class="hidden bg-[#F8F8F8] rounded-2xl py-16 mt-10">
+    <div id="select_lesson" class="bg-[#F8F8F8] rounded-2xl py-16 mt-10">
       <p class="font_hind text-sm text-[#79716B] text-center mb-2">আপনি এখনো কোন Lesson Select করেন নি</p>
       <p class="font_tarunya text-2xl font-medium text-[#292524] text-center">একটি <span class="font_poppins">Lesson
           Select</span> করুন</p>
     </div>
     <!-- no lesson div -->
-    <div class="hidden bg-[#F8F8F8] rounded-2xl py-16 mt-10">
+    <div id="no_lesson" class="hidden bg-[#F8F8F8] rounded-2xl py-16 mt-10">
       <img class="mx-auto border-2 border-dashed border-gray-300" src="assets/alert-error.png" alt="alert error sign">
       <p class="font_hind text-sm text-[#79716B] text-center mt-3 mb-2">এই Lesson এ এখনো কোন Vocabulary যুক্ত করা
         হয়নি।</p>
@@ -167,116 +171,86 @@
           class="font_poppins">Lesson</span> এ যান</p>
     </div>
     <!-- lesson div -->
-    <div class="block">
-      <div class="grid grid-cols-3 grid-rows-2 gap-10 bg-[#F8F8F8] rounded-2xl p-10 mt-10">
-        <!-- card -->
-        <div class="bg-[#FFFFFFE6] p-6 rounded-xl">
-          <div>
-            <h4 class="font_inter font-bold text-[28px] text-center">Eager</h4>
-            <p class="font_inter font-medium text-lg text-center my-2">Meaning / Pronunciation</p>
-            <p class="font_tirobangla font-medium text-2xl text-center">"আগ্রহী / ইগার"</p>
-          </div>
-          <div class="flex justify-between mt-8">
-            <i class="fa-solid fa-circle-info fa-1x mt-[2px]"></i>
-            <i class="fa-solid fa-volume-high fa-1x mt-[2px]"></i>
-          </div>
-        </div>
-        <div class="bg-[#FFFFFFE6] p-6 rounded-xl">
-          <div>
-            <h4 class="font_inter font-bold text-[28px] text-center">Eager</h4>
-            <p class="font_inter font-medium text-lg text-center my-2">Meaning / Pronunciation</p>
-            <p class="font_tirobangla font-medium text-2xl text-center">"আগ্রহী / ইগার"</p>
-          </div>
-          <div class="flex justify-between mt-8">
-            <i class="fa-solid fa-circle-info fa-1x mt-[2px]"></i>
-            <i class="fa-solid fa-volume-high fa-1x mt-[2px]"></i>
-          </div>
-        </div>
-        <div class="bg-[#FFFFFFE6] p-6 rounded-xl">
-          <div>
-            <h4 class="font_inter font-bold text-[28px] text-center">Eager</h4>
-            <p class="font_inter font-medium text-lg text-center my-2">Meaning / Pronunciation</p>
-            <p class="font_tirobangla font-medium text-2xl text-center">"আগ্রহী / ইগার"</p>
-          </div>
-          <div class="flex justify-between mt-8">
-            <i class="fa-solid fa-circle-info fa-1x mt-[2px]"></i>
-            <i class="fa-solid fa-volume-high fa-1x mt-[2px]"></i>
-          </div>
-        </div>
-        <div class="bg-[#FFFFFFE6] p-6 rounded-xl">
-          <div>
-            <h4 class="font_inter font-bold text-[28px] text-center">Eager</h4>
-            <p class="font_inter font-medium text-lg text-center my-2">Meaning / Pronunciation</p>
-            <p class="font_tirobangla font-medium text-2xl text-center">"আগ্রহী / ইগার"</p>
-          </div>
-          <div class="flex justify-between mt-8">
-            <i class="fa-solid fa-circle-info fa-1x mt-[2px]"></i>
-            <i class="fa-solid fa-volume-high fa-1x mt-[2px]"></i>
-          </div>
-        </div>
-        <div class="bg-[#FFFFFFE6] p-6 rounded-xl">
-          <div>
-            <h4 class="font_inter font-bold text-[28px] text-center">Eager</h4>
-            <p class="font_inter font-medium text-lg text-center my-2">Meaning / Pronunciation</p>
-            <p class="font_tirobangla font-medium text-2xl text-center">"আগ্রহী / ইগার"</p>
-          </div>
-          <div class="flex justify-between mt-8">
-            <i class="fa-solid fa-circle-info fa-1x mt-[2px]"></i>
-            <i class="fa-solid fa-volume-high fa-1x mt-[2px]"></i>
-          </div>
-        </div>
-        <div class="bg-[#FFFFFFE6] p-6 rounded-xl">
-          <div>
-            <h4 class="font_inter font-bold text-[28px] text-center">Eager</h4>
-            <p class="font_inter font-medium text-lg text-center my-2">Meaning / Pronunciation</p>
-            <p class="font_tirobangla font-medium text-2xl text-center">"আগ্রহী / ইগার"</p>
-          </div>
-          <div class="flex justify-between mt-8">
-            <i class="fa-solid fa-circle-info fa-1x mt-[2px]"></i>
-            <i class="fa-solid fa-volume-high fa-1x mt-[2px]"></i>
-          </div>
-        </div>
-      </div>
+    <div id="lesson_div_container" class="hidden">
+      <div id="lesson_div" class="grid grid-cols-3 gap-10 bg-[#F8F8F8] rounded-2xl p-10 mt-10"></div>
     </div>
 
   </section>
 
   <!-- faq section -->
-  <section id="faq" class="box font_poppins pt-28 pb-56">
+  <section id="faq" class="hidden box font_poppins pt-28 pb-56">
     <h2 class="text-center font_poppins font-bold text-3xl text-[#18181b] mb-16">
       <span class="text-[#00bcff]">Frequently</span> Asked Questions
     </h2>
+    <!-- 1st question -->
     <div class="collapse collapse-plus bg-[#f8f8f8] rounded-2xl">
       <input type="radio" name="my-accordion-3" checked="checked" />
       <div class="collapse-title font-medium text-[#18181b]">1. What is the difference between var, let and const?</div>
-      <div class="collapse-content text-[#62748E]">answer</div>
+      <div class="collapse-content text-[#62748E] text-justify">
+        <li><code class="code">var</code>, <code class="code">let</code> and <code class="code">const</code> are
+          variable declaration keyword. In the case of <code class="code">var</code>, coder can assign a value to a
+          variable without declaring it. On next line or anywhere the variable can be declared with <code
+            class="code">var</code>. But in the case
+          of <code class="code">let</code> and <code class="code">const</code>, variable must be declared first then the
+          variable can be used.</li>
+        <li>A variable which is declared with <code class="code">var</code> and <code class="code">let</code>, its value
+          can be changed. But by declaring with <code class="code">const</code> it
+          can't be done.</li>
+        <li><code class="code">let</code> and <code class="code">const</code> provides "Block Scope" means variables
+          declared inside a curly braces (block) cannot be
+          accessed from outside the block. But a variable declared with <code class="code">var</code> in a block, can be
+          accessed from outside.
+        </li>
+      </div>
     </div>
+    <!-- 2nd question -->
     <div class="collapse collapse-plus bg-[#F8F8F8] my-5">
       <input type="radio" name="my-accordion-3" checked="checked" />
-      <div class="collapse-title font-medium text-[#18181b]">2. What is the difference between map(), foreach() and
+      <div class="collapse-title font-medium text-[#18181b]">2. What is the difference between map(), forEach() and
         filter() ?</div>
-      <div class="collapse-content text-[#62748E]">answer</div>
+      <div class="collapse-content text-[#62748E] text-justify"><code class="code">map()</code> and <code
+          class="code">filter()</code> are modern JavaScript method. <code class="code">map()</code> can returns a new
+        array. This method will not modify the original one. But the <code class="code">forEach()</code> loop can modify
+        the original array's values and doesn't returns an array (we have to make that by declaring an empty array and
+        <code class="code">push()</code> method). On the other hand, <code class="code">filter()</code> method is used
+        to get conditioned values from an array which also returns an new array.
+      </div>
     </div>
+    <!-- 3rd question -->
     <div class="collapse collapse-plus bg-[#F8F8F8]">
       <input type="radio" name="my-accordion-3" checked="checked" />
       <div class="collapse-title font-medium text-[#18181b]">3. What are arrow functions and how are they different from
         regular functions?</div>
-      <div class="collapse-content text-[#62748E]">answer</div>
+      <div class="collapse-content text-[#62748E] text-justify">
+        <li>First difference is the syntax. To use arrow function need to use <code class="code"> => </code></li>
+        <li>In arrow function, don't need to use return statement and curly braces when the function is one liner.</li>
+        <li>When the function has only one argument brackets is optional in arrow function.</li>
+        <li>The <code class="code">this</code> keyword in arrow function is automatically bind to the parent's context.
+        </li>
+      </div>
     </div>
+    <!-- 4th question -->
     <div class="collapse collapse-plus bg-[#F8F8F8] my-5">
       <input type="radio" name="my-accordion-3" checked="checked" />
       <div class="collapse-title font-medium text-[#18181b]">4. How do JavaScript Promises work?</div>
-      <div class="collapse-content text-[#62748E]">answer</div>
+      <div class="collapse-content text-[#62748E] text-justify">Because of JavaScript is single threaded, asynchronous
+        operations
+        like fetching data can take so much time. JavaScript promises allow codes to continue running without waiting
+        for that asynchronous operations. Promises provide a structured way to handle future outcomes in three states.
+        (1) Pending (2) Resolved (3) Rejected. Asynchronous operation's first state is pending. If the operation
+        completed successfully then it will be in resolved state else it will be in rejected state.</div>
     </div>
+    <!-- 5th question -->
     <div class="collapse collapse-plus bg-[#F8F8F8]">
       <input type="radio" name="my-accordion-3" checked="checked" />
       <div class="collapse-title font-medium text-[#18181b]">5. How does Closure work in JavaScript?</div>
-      <div class="collapse-content text-[#62748E]">answer</div>
+      <div class="collapse-content text-[#62748E] text-justify">When a function returns another function, the returned
+        function forms a closure. Closures remember the outer function scope even after creation time.</div>
     </div>
   </section>
 
   <!-- footer section -->
-  <footer class="bg-[#f8f8f8] border-t-1 border-gray-300 py-24">
+  <footer class=" border-t-1 border-gray-200 pt-20 pb-24">
     <div class="box flex justify-between items-end">
       <!-- left side -->
       <div class="flex flex-col items-start gap-1">
@@ -293,10 +267,13 @@
       <div>
         <p class="font_poppins text-sm font-semibold mb-3">FOLLOW US</p>
         <div class="flex justify-center items-center gap-3">
-          <a href="#"><i class="fab fa-facebook fa-xl hover:text-[#00bcff]"></i></a>
-          <a href="#"><i class="fab fa-youtube fa-xl hover:text-[#00bcff]"></i></a>
-          <a href="#"><i class="fab fa-instagram fa-xl hover:text-[#00bcff]"></i></a>
-          <a href="#"><i class="fab fa-github fa-xl hover:text-[#00bcff]"></i></a>
+          <a href="https://www.facebook.com" target="_blank"><i
+              class="fab fa-facebook fa-xl hover:text-[#00bcff]"></i></a>
+          <a href="https://www.youtube.com" target="_blank"><i
+              class="fab fa-youtube fa-xl hover:text-[#00bcff]"></i></a>
+          <a href="https://www.instagram.com" target="_blank"><i
+              class="fab fa-instagram fa-xl hover:text-[#00bcff]"></i></a>
+          <a href="https://www.github.com" target="_blank"><i class="fab fa-github fa-xl hover:text-[#00bcff]"></i></a>
         </div>
       </div>
     </div>
