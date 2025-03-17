@@ -1,3 +1,15 @@
+function showLoader() {
+  // alert("Loading");
+  document.getElementById("loader").classList.remove("hidden");
+  document.getElementById("learn").classList.add("hidden");
+}
+
+function hideLoader() {
+  // alert("Loading complete");
+  document.getElementById("loader").classList.add("hidden");
+  document.getElementById("learn").classList.remove("hidden");
+}
+
 document.getElementById("login_btn").addEventListener("click", (e) => {
   e.preventDefault();
   const loginName = document.getElementById("login_name");
@@ -153,6 +165,7 @@ function displayButtons(arrayOfButtons) {
 }
 
 function loadLessons(id) {
+  showLoader();
   const url = `https://openapi.programming-hero.com/api/level/${id}`;
 
   fetch(url).then((response) => response.json())
@@ -171,6 +184,7 @@ function displayLessons(lessons) {
   if (lessons.length === 0) {
     document.getElementById("lesson_div_container").classList.add("hidden");
     document.getElementById("no_lesson").classList.remove("hidden");
+    hideLoader();
     return;
   }
 
@@ -181,17 +195,70 @@ function displayLessons(lessons) {
   for (let lesson of lessons) {
     const lessonCard = document.createElement("div");
     lessonCard.classList.add("bg-[#FFFFFFE6]", "p-6", "rounded-xl");
+
+    let meaningDisplay = lesson.meaning;
+    if (lesson.meaning === null || lesson.meaning === undefined) {
+      meaningDisplay = "অর্থ খুঁজে পাওয়া যায় নি";
+    }
+
     lessonCard.innerHTML = `
       <div>
         <h4 class="font_inter font-bold text-[28px] text-center">${lesson.word}</h4>
         <p class="font_inter font-medium text-lg text-center my-2">Meaning / Pronunciation</p>
-        <p class="font_tirobangla font-medium text-2xl text-center">"${lesson.meaning} / ${lesson.pronunciation}"</p>
+        <p class="font_tirobangla font-medium text-2xl text-center">"${meaningDisplay} / ${lesson.pronunciation}"</p>
       </div>
       <div class="flex justify-between mt-8">
-        <i class="fa-solid fa-circle-info fa-1x mt-[2px]"></i>
+        <i onclick="loadLessonDetails('${lesson.id}')" class="fa-solid fa-circle-info fa-1x mt-[2px]"></i>
         <i class="fa-solid fa-volume-high fa-1x mt-[2px]"></i>
       </div>
     `;
     lessonContainer.appendChild(lessonCard);
   }
+  hideLoader();
+};
+
+function loadLessonDetails(lessonId) {
+  const url = `https://openapi.programming-hero.com/api/word/${lessonId}`;
+  fetch(url)
+    .then((response) => response.json())
+    .then((data) => {
+      displayLessonDetails(data.data);
+    });
 }
+
+function displayLessonDetails(lesson) {
+  let meaningDisplay = lesson.meaning;
+  if (lesson.meaning === null || lesson.meaning === undefined) {
+    meaningDisplay = "অর্থ খুঁজে পাওয়া যায় নি";
+  }
+
+  document.getElementById("lesson_details").showModal();
+  const detailsContainer = document.getElementById("modal_container");
+
+  let synonyms = '';
+  let arrayOfSynonyms = lesson.synonyms
+  if (arrayOfSynonyms && arrayOfSynonyms.length > 0) {
+    for (let synonym of arrayOfSynonyms) {
+      synonyms += `<button class="btn bg-[#EDF7FF] border border-[#D7E4EF] font_poppins text-xl">${synonym}</button> `;
+    }
+  } else {
+    synonyms = ""
+  }
+
+  detailsContainer.innerHTML = `
+      <h3 class="font_poppins text-4xl font-semibold">${lesson.word} (<i class="fa-solid fa-microphone"></i> : ${lesson.pronunciation})</h3>
+        <p class="font_poppins text-2xl font-semibold pt-8 pb-2">Meaning</p>
+        <p class="font_tarunya text-2xl font-medium">${meaningDisplay}</p>
+        <p class="font_poppins text-2xl font-semibold pt-8 pb-2">Example</p>
+        <p class="font_poppins text-2xl">${lesson.sentence}</p>
+        <p class="font_tarunya text-2xl font-medium pt-8 pb-3"">সমার্থক শব্দ গুলো</p>
+        <div>
+          ${synonyms}
+      </div>
+  `;
+}
+
+window.addEventListener('load', function() {
+  document.getElementById('loader').style.display = 'none';
+  document.getElementById('content').classList.remove('hidden');
+});
